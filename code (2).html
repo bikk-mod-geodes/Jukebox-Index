@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct NONG Hub — Instant Song Submissions</title>
+  <style>
+    :root {
+      --bg: #0b0e17;
+      --surface: #131826;
+      --surface-2: #1a2133;
+      --surface-3: #222b42;
+      --border: #2b354f;
+      --border-hover: #3f4e73;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-glow: rgba(56, 189, 248, 0.16);
+      --success: #34d399;
+      --danger: #f87171;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse 800px 420px at 85% -5%, rgba(56, 189, 248, 0.11), transparent 65%),
+        radial-gradient(ellipse 700px 380px at 10% 105%, rgba(129, 140, 248, 0.10), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(19, 24, 38, 0.82);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 66px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.13);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .count-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    main {
+      padding: 28px 0 72px;
+      display: grid;
+      grid-template-columns: 385px 1fr;
+      gap: 26px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header {
+      margin-bottom: 18px;
+    }
+
+    .card-header h2 {
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label.field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .opt {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+
+    input[type="text"]::placeholder {
+      color: #64748b;
+    }
+
+    input[type="text"]:hover,
+    select:hover {
+      border-color: var(--border-hover);
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      background: var(--surface-3);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Polished Choose File Dropzone */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 20px 16px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--border-hover);
+      background: linear-gradient(180deg, rgba(26, 33, 51, 0.75), rgba(19, 24, 38, 0.75));
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s, transform 0.12s, box-shadow 0.16s;
+    }
+
+    .dropzone:hover {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.08), rgba(26, 33, 51, 0.9));
+    }
+
+    .dropzone:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .dropzone.dragover {
+      border-style: solid;
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.13);
+      transform: scale(1.01);
+    }
+
+    .dz-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      transition: transform 0.15s;
+    }
+
+    .dropzone:hover .dz-icon {
+      transform: translateY(-2px);
+    }
+
+    .dz-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dz-title span {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .dz-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .file-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-top: 8px;
+    }
+
+    .file-pill.visible {
+      display: flex;
+    }
+
+    .file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .file-remove {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .file-remove:hover {
+      background: rgba(248, 113, 113, 0.24);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: opacity 0.15s, transform 0.08s, background 0.15s, border-color 0.15s;
+    }
+
+    button:active { transform: scale(0.99); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11.5px 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101d;
+      margin-top: 4px;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      background: var(--surface-3);
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.22);
+    }
+
+    .util-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    .chip.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+      font-weight: 600;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+      max-width: 300px;
+    }
+
+    .search-wrap input {
+      padding-left: 34px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 64px 24px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      background: rgba(19, 24, 38, 0.55);
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .empty h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .empty p {
+      color: var(--muted);
+      font-size: 0.86rem;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .song-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .song-item:hover {
+      border-color: var(--border-hover);
+    }
+
+    .song-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .song-title {
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .song-meta {
+      font-size: 0.81rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .tag {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent);
+    }
+
+    .song-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    audio {
+      width: 100%;
+      height: 38px;
+      border-radius: 9px;
+      color-scheme: dark;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--surface-2);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </span>
+        <span>Direct NONG Hub</span>
+        <span class="badge">Instant Publish</span>
+      </div>
+      <div class="stats">
+        <span class="count-pill"><span id="songCount">0</span> songs</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-label="Submit a song">
+      <div class="card-header">
+        <h2>Submit Song Directly</h2>
+        <p class="subtitle">Published immediately to the library—no request or review queue.</p>
+      </div>
+
+      <form id="submitForm">
+        <div class="field">
+          <label class="field-label" for="title">Song Title *</label>
+          <input id="title" type="text" required placeholder="e.g., Cybernetic Pulse" />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="artist">Artist / Creator *</label>
+          <input id="artist" type="text" required placeholder="e.g., SynthWaveLab" />
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label class="field-label" for="category">Category</label>
+            <select id="category">
+              <option value="NONG">NONG</option>
+              <option value="Remix">Remix</option>
+              <option value="Mashup">Mashup</option>
+              <option value="Challenge">Challenge</option>
+              <option value="Menu Loop">Menu Loop</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="levelId">
+              <span>Level ID</span>
+              <span class="opt">Optional</span>
+            </label>
+            <input id="levelId" type="text" inputmode="numeric" placeholder="e.g., 98451230" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="audioFile">
+            <span>Audio File</span>
+            <span class="opt">MP3, OGG, WAV, FLAC</span>
+          </label>
+
+          <input id="audioFile" class="sr-only" type="file" accept="audio/*,.mp3,.ogg,.wav,.flac,.m4a" />
+
+          <label id="dropzone" class="dropzone" for="audioFile">
+            <span class="dz-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </span>
+            <div class="dz-title"><span>Choose an audio file</span> or drag &amp; drop</div>
+            <div class="dz-hint">Files up to ~4 MB persist across reloads; larger files play in this tab</div>
+          </label>
+
+          <div id="filePill" class="file-pill" aria-live="polite">
+            <div class="file-meta">
+              <div id="fileName" class="file-name"></div>
+              <div id="fileSize" class="file-size"></div>
+            </div>
+            <button type="button" id="removeFileBtn" class="file-remove" aria-label="Remove selected audio file">Remove</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="audioUrl">
+            <span>Direct Audio URL</span>
+            <span class="opt">Optional</span>
+          </label>
+          <input id="audioUrl" type="text" placeholder="https://example.com/track.mp3" />
+        </div>
+
+        <button type="submit" class="btn-primary">Publish to Library</button>
+      </form>
+
+      <div class="util-row">
+        <button type="button" class="btn-ghost" id="exportBtn">Export JSON</button>
+        <button type="button" class="btn-ghost" id="clearBtn">Reset to 0</button>
+      </div>
+    </section>
+
+    <section aria-label="Song library">
+      <div class="toolbar">
+        <div class="filters" id="categoryChips">
+          <button type="button" class="chip active" data-cat="All">All</button>
+          <button type="button" class="chip" data-cat="NONG">NONG</button>
+          <button type="button" class="chip" data-cat="Remix">Remix</button>
+          <button type="button" class="chip" data-cat="Mashup">Mashup</button>
+          <button type="button" class="chip" data-cat="Challenge">Challenge</button>
+          <button type="button" class="chip" data-cat="Menu Loop">Menu Loop</button>
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input id="searchInput" type="text" placeholder="Search title, artist, or ID..." />
+        </div>
+      </div>
+
+      <div id="libraryContainer"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "direct_nong_hub_songs_v2";
+    const MAX_PERSIST_BYTES = 4 * 1024 * 1024;
+
+    // Starts with 0 songs
+    let songs = loadSongs();
+    let activeCategory = "All";
+    let searchQuery = "";
+    let selectedFile = null;
+
+    const submitForm = document.getElementById("submitForm");
+    const libraryContainer = document.getElementById("libraryContainer");
+    const songCountEl = document.getElementById("songCount");
+    const searchInput = document.getElementById("searchInput");
+    const categoryChips = document.getElementById("categoryChips");
+    const exportBtn = document.getElementById("exportBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const toastEl = document.getElementById("toast");
+
+    const fileInput = document.getElementById("audioFile");
+    const dropzone = document.getElementById("dropzone");
+    const filePill = document.getElementById("filePill");
+    const fileNameEl = document.getElementById("fileName");
+    const fileSizeEl = document.getElementById("fileSize");
+    const removeFileBtn = document.getElementById("removeFileBtn");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2500);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function setSelectedFile(file) {
+      if (!file) {
+        selectedFile = null;
+        fileInput.value = "";
+        filePill.classList.remove("visible");
+        fileNameEl.textContent = "";
+        fileSizeEl.textContent = "";
+        return;
+      }
+
+      const isAudio =
+        file.type.startsWith("audio/") ||
+        /\.(mp3|ogg|wav|flac|m4a|aac|opus)$/i.test(file.name);
+
+      if (!isAudio) {
+        showToast("Please select a valid audio file (MP3, OGG, WAV, FLAC, M4A).");
+        return;
+      }
+
+      selectedFile = file;
+      fileNameEl.textContent = file.name;
+      const persistNote = file.size <= MAX_PERSIST_BYTES ? "Saved across reloads" : "Current tab only";
+      fileSizeEl.textContent = `${formatBytes(file.size)} • ${persistNote}`;
+      filePill.classList.add("visible");
+    }
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        setSelectedFile(fileInput.files[0]);
+      }
+    });
+
+    removeFileBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setSelectedFile(null);
+    });
+
+    ["dragenter", "dragover"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach((evt) => {
+      dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+      });
+    });
+
+    dropzone.addEventListener("drop", (e) => {
+      const dropped = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (dropped) {
+        setSelectedFile(dropped);
+      }
+    });
+
+    function loadSongs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSongs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+      } catch {
+        showToast("Published for this session—browser storage limit reached for saving.");
+      }
+    }
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getPlayableSrc(song) {
+      return song.audioDataUrl || song.audioUrl || "";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      songCountEl.textContent = String(songs.length);
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = songs.filter((s) => {
+        const matchesCat = activeCategory === "All" || s.category === activeCategory;
+        const matchesQuery =
+          !q ||
+          s.title.toLowerCase().includes(q) ||
+          s.artist.toLowerCase().includes(q) ||
+          (s.levelId && s.levelId.toLowerCase().includes(q));
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        libraryContainer.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <h3>${songs.length === 0 ? "0 songs in the library" : "No matching songs"}</h3>
+            <p>${
+              songs.length === 0
+                ? "Submit a song on the left—it goes straight into the library with no request queue."
+                : "Try another search term or switch category filters."
+            }</p>
+          </div>
+        `;
+        return;
+      }
+
+      libraryContainer.innerHTML = `
+        <div class="song-list">
+          ${filtered
+            .map((song) => {
+              const src = getPlayableSrc(song);
+              const lvl = song.levelId ? ` • Level ID: ${escapeHtml(song.levelId)}` : "";
+              const fileInfo = song.fileName ? ` • ${escapeHtml(song.fileName)}` : "";
+              return `
+                <article class="song-item" data-id="${escapeHtml(song.id)}">
+                  <div class="song-top">
+                    <div>
+                      <div class="song-title">
+                        <span>${escapeHtml(song.title)}</span>
+                        <span class="tag">${escapeHtml(song.category)}</span>
+                      </div>
+                      <div class="song-meta">
+                        by <strong>${escapeHtml(song.artist)}</strong>${lvl}${fileInfo}
+                      </div>
+                    </div>
+                    <div class="song-actions">
+                      ${
+                        src
+                          ? `<a class="btn-ghost" href="${escapeHtml(src)}" download="${escapeHtml(
+                              song.fileName || song.title + ".mp3"
+                            )}" style="text-decoration:none;">Download</a>`
+                          : ""
+                      }
+                      <button type="button" class="btn-danger" data-delete="${escapeHtml(song.id)}">Delete</button>
+                    </div>
+                  </div>
+                  ${
+                    src
+                      ? `<audio controls preload="metadata" src="${escapeHtml(src)}"></audio>`
+                      : `<div class="song-meta">Metadata entry (no audio file or URL attached).</div>`
+                  }
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
+
+    submitForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("title").value.trim();
+      const artist = document.getElementById("artist").value.trim();
+      const category = document.getElementById("category").value;
+      const levelId = document.getElementById("levelId").value.trim();
+      const audioUrl = document.getElementById("audioUrl").value.trim();
+
+      let audioDataUrl = "";
+      let fileName = "";
+
+      if (selectedFile) {
+        fileName = selectedFile.name;
+        if (selectedFile.size <= MAX_PERSIST_BYTES) {
+          audioDataUrl = await fileToDataUrl(selectedFile);
+        } else {
+          audioDataUrl = URL.createObjectURL(selectedFile);
+        }
+      }
+
+      const newSong = {
+        id: "song_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        title,
+        artist,
+        category,
+        levelId,
+        audioUrl,
+        audioDataUrl,
+        fileName,
+        createdAt: new Date().toISOString()
+      };
+
+      songs.unshift(newSong);
+      saveSongs();
+      render();
+      submitForm.reset();
+      setSelectedFile(null);
+      showToast(`Published "${title}" directly to the library.`);
+    });
+
+    libraryContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-delete]");
+      if (!btn) return;
+      const delId = btn.getAttribute("data-delete");
+      songs = songs.filter((s) => s.id !== delId);
+      saveSongs();
+      render();
+      showToast("Removed song from library.");
+    });
+
+    categoryChips.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      activeCategory = btn.getAttribute("data-cat");
+      categoryChips.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(songs, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nong-library.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported library JSON.");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      songs = [];
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+      showToast("Library reset to 0 songs.");
+    });
+
+    render();
+  </script>
+</body>
+</html>
